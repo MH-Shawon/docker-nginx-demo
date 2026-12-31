@@ -1,11 +1,12 @@
+import os from "os";
 import { Pool } from "pg";
 
 export const dynamic = "force-dynamic";
 
 const pool = new Pool({
   connectionString:
-    process.env.DATABASE_URL ||
-    "postgres://demo:demo_password@localhost:5432/demo_db",
+    process.env.DATABASE_URL ??
+    "postgresql://demo:demo_password@localhost:5432/demo",
 });
 
 async function getItems() {
@@ -24,9 +25,11 @@ async function getItems() {
 
 export default async function Home() {
   const items = await getItems();
+
   return (
-    <main style={{ padding: 40, fontFamily: "sans-serif" }}>
+    <main style={{ fontFamily: "sans-serif", padding: "2rem" }}>
       <h1>Next.js + PostgreSQL in Docker</h1>
+      <p>Served by container: {os.hostname()}</p>
       <p>These rows come from PostgreSQL:</p>
       <ul>
         {items.map((item) => (
