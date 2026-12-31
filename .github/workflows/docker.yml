@@ -1,0 +1,27 @@
+name: Docker CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start with Docker Compose
+        run: docker compose up -d --build
+      - name: Wait and test the app through Nginx
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost/ > /dev/null; then
+              echo "App is up"
+              curl -s http://localhost/
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Stop
+        if: always()
+        run: docker compose down -v
